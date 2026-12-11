@@ -111,7 +111,7 @@ function SiteFooter() {
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/project-2">
       <div className="app-shell">
         <SiteHeader />
         <main>
