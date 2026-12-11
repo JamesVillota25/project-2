@@ -12,6 +12,13 @@ import { useAuth } from './context/auth-context'
 import { LandingPage } from './pages/LandingPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RoomsPage } from './pages/RoomsPage'
+import { OwnerDashboard } from './pages/owner/Dashboard'
+import { OwnerLayout } from './pages/owner/OwnerLayout'
+import { OwnerRooms } from './pages/owner/Rooms'
+import { OwnerTenants } from './pages/owner/Tenants'
+import { TenantDashboard } from './pages/tenant/Dashboard'
+import { TenantLayout } from './pages/tenant/TenantLayout'
+import { TenantPayments } from './pages/tenant/Payments'
 import './App.css'
 
 function SiteHeader() {
@@ -112,18 +119,34 @@ function SiteFooter() {
 function App() {
   return (
     <BrowserRouter basename="/project-2">
-      <div className="app-shell">
-        <SiteHeader />
-        <main>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/rooms" element={<RoomsPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
-        <SiteFooter />
-      </div>
+      <Routes>
+        <Route path="/owner" element={<OwnerLayout />}>
+          <Route index element={<OwnerDashboard />} />
+          <Route path="rooms" element={<OwnerRooms />} />
+          <Route path="tenants" element={<OwnerTenants />} />
+        </Route>
+        <Route path="/tenant" element={<TenantLayout />}>
+          <Route index element={<TenantDashboard />} />
+          <Route path="payments" element={<TenantPayments />} />
+        </Route>
+        <Route
+          path="*"
+          element={
+            <div className="app-shell">
+              <SiteHeader />
+              <main>
+                <Routes>
+                  <Route path="/" element={<LandingPage />} />
+                  <Route path="/rooms" element={<RoomsPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </main>
+              <SiteFooter />
+            </div>
+          }
+        />
+      </Routes>
     </BrowserRouter>
   )
 }
