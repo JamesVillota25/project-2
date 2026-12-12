@@ -1,48 +1,77 @@
-import { Building2, CheckCircle2, Clock3 } from 'lucide-react'
+import { useState } from 'react'
+import { CheckCircle2, Clock3, DoorOpen, Plus, Wrench, type LucideIcon } from 'lucide-react'
+import { ROOMS, formatCurrency, type RoomStatus } from '../../data/mockData'
 
-const rooms = [
-  { number: '101', type: 'Studio', tenant: 'Juan Dela Cruz', status: 'Occupied', rent: '₱8,500' },
-  { number: '204', type: 'Single', tenant: 'Available', status: 'Available', rent: '₱7,000' },
-  { number: '305', type: 'Twin', tenant: 'Ana Reyes', status: 'Occupied', rent: '₱9,500' },
-  { number: '402', type: 'Studio', tenant: 'Maintenance', status: 'Maintenance', rent: '₱8,500' },
-]
+type FilterType = 'All' | RoomStatus
 
-export function OwnerRooms() {
+const statusIcons: Record<RoomStatus, LucideIcon> = {
+  Occupied: CheckCircle2,
+  Available: DoorOpen,
+  Maintenance: Wrench,
+  Reserved: Clock3,
+}
+
+export default function Rooms() {
+  const [filter, setFilter] = useState<FilterType>('All')
+
+  const filteredRooms = filter === 'All'
+    ? ROOMS
+    : ROOMS.filter(room => room.status === filter)
+
   return (
     <div className="portal-page">
       <div className="portal-page-heading">
         <div>
-          <span className="portal-eyebrow">Property management</span>
-          <h1>Rooms</h1>
-          <p>Review availability, occupancy, and rental rates.</p>
+          <span className="portal-eyebrow">Property inventory</span>
+          <h1>Rooms Management</h1>
+          <p>Manage your property inventory and unit status.</p>
         </div>
-        <button className="portal-primary-button" type="button">Add room</button>
+        <button className="portal-primary-button" type="button">
+          <Plus size={16} /> Add New Room
+        </button>
       </div>
 
-      <section className="portal-panel">
-        <div className="portal-table-wrap">
-          <table className="portal-table">
-            <thead><tr><th>Room</th><th>Type</th><th>Tenant</th><th>Status</th><th>Monthly rent</th></tr></thead>
-            <tbody>
-              {rooms.map((room) => (
-                <tr key={room.number}>
-                  <td><span className="portal-room-name"><Building2 size={17} /> Room {room.number}</span></td>
-                  <td>{room.type}</td>
-                  <td>{room.tenant}</td>
-                  <td>
-                    <span className={`portal-status portal-status-${room.status.toLowerCase()}`}>
-                      {room.status === 'Occupied' && <CheckCircle2 size={14} />}
-                      {room.status === 'Available' && <Clock3 size={14} />}
-                      {room.status}
-                    </span>
-                  </td>
-                  <td><strong>{room.rent}</strong></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <div aria-label="Filter rooms by status" className="portal-filter-row" role="group">
+        {(['All', 'Occupied', 'Available', 'Maintenance', 'Reserved'] as FilterType[]).map((status) => (
+          <button
+            key={status}
+            aria-pressed={filter === status}
+            className={`portal-filter-chip${filter === status ? ' portal-filter-chip-active' : ''}`}
+            type="button"
+            onClick={() => setFilter(status)}
+          >
+            {status}
+          </button>
+        ))}
+      </div>
+
+      {filteredRooms.length > 0 ? (
+        <section className="portal-card-grid">
+          {filteredRooms.map((room) => {
+            const StatusIcon = statusIcons[room.status]
+            return (
+              <article className="portal-person-card portal-room-card" key={room.id}>
+                <div className="portal-room-heading">
+                  <span className="portal-room-name"><DoorOpen size={17} /> Room {room.number}</span>
+                  <span className={`portal-status portal-status-${room.status.toLowerCase()}`}>
+                    <StatusIcon size={14} /> {room.status}
+                  </span>
+                </div>
+                <p className="portal-room-meta">{room.type} · Floor {room.floor}</p>
+                <p className="portal-room-description">{room.description}</p>
+                <div className="portal-lease-row">
+                  <span><strong>{formatCurrency(room.price)}</strong> /mo</span>
+                  <span>{room.amenities.length} amenities</span>
+                </div>
+              </article>
+            )
+          })}
+        </section>
+      ) : (
+        <section className="portal-panel">
+          <p className="portal-empty">No rooms found for this status.</p>
+        </section>
+      )}
     </div>
   )
 }

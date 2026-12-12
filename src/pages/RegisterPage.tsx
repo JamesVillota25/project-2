@@ -145,6 +145,9 @@ export function RegisterPage() {
           </button>
           <p className="form-footnote">Mock registration only. No account data is sent to a server.</p>
         </form>
+        <p className="registration-signin-link">
+          Already have an account? <Link to="/login">Sign in</Link>
+        </p>
       </div>
     </section>
   )

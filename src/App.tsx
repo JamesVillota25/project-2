@@ -15,6 +15,9 @@ import { RegisterPage } from './pages/RegisterPage'
 import { RoomsPage } from './pages/RoomsPage'
 import { LoginPage } from './pages/LoginPage'
 import { OwnerLayout } from './pages/owner/OwnerLayout'
+import { TenantDashboard } from './pages/tenant/Dashboard'
+import { TenantLayout } from './pages/tenant/TenantLayout'
+import { TenantPayments } from './pages/tenant/Payments'
 import type { AuthRole } from './context/auth-context'
 import './App.css'
 
@@ -24,6 +27,10 @@ function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   function closeMenu() { setMenuOpen(false) }
+
+  const portalPath =
+    user?.role === 'owner' ? '/owner' :
+    user?.role === 'tenant' ? '/tenant' : null
 
   return (
     <header className="site-header">
@@ -46,13 +53,15 @@ function SiteHeader() {
             {user ? (
               <>
                 <span className="nav-user">Hi, {user.name} <span className="role-pill">{user.role}</span></span>
+                {portalPath && (
+                  <Link className="button button-primary button-small" to={portalPath} onClick={closeMenu}>
+                    Back to portal <ArrowRight size={15} />
+                  </Link>
+                )}
                 <button className="button button-outline button-small" type="button" onClick={() => { logout(); closeMenu(); }}>Sign out</button>
               </>
             ) : (
-              <>
-                <Link className="nav-link" to="/login?role=owner" onClick={closeMenu}>Owner sign in</Link>
-                <Link className="button button-primary button-small" to="/register" onClick={closeMenu}>Get started <ArrowRight size={15} /></Link>
-              </>
+              <Link className="button button-primary button-small" to="/register" onClick={closeMenu}>Get started <ArrowRight size={15} /></Link>
             )}
           </div>
         </div>
@@ -119,14 +128,19 @@ function AppContent() {
           } />
 
           {/* --- TENANT PORTAL --- */}
-          <Route path="/tenant/*" element={
-            <PortalRoute role="tenant">
-              <div style={{ padding: '2rem', textAlign: 'center', fontFamily: 'sans-serif' }}>
-                <h2>Tenant Portal</h2>
-                <p>Coming soon...</p>
-              </div>
-            </PortalRoute>
-          } />
+          <Route
+            path="/tenant"
+            element={
+              <PortalRoute role="tenant">
+                <TenantLayout />
+              </PortalRoute>
+            }
+          >
+            <Route index element={<TenantDashboard />} />
+            <Route path="payments" element={<TenantPayments />} />
+            <Route path="lease" element={<TenantPlaceholder title="Lease Agreement" />} />
+            <Route path="maintenance" element={<TenantPlaceholder title="Maintenance" />} />
+          </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -135,6 +149,20 @@ function AppContent() {
       {isClientPath && <SiteFooter />}
     </div>
   );
+}
+
+function TenantPlaceholder({ title }: { title: string }) {
+  return (
+    <section className="portal-page">
+      <div className="portal-page-heading">
+        <div>
+          <span className="portal-eyebrow">Tenant portal</span>
+          <h1>{title}</h1>
+          <p>This section will be available soon.</p>
+        </div>
+      </div>
+    </section>
+  )
 }
 
 export default function App() {

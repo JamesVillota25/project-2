@@ -1,9 +1,11 @@
 import {
   CreditCard,
+  FileText,
   Home,
   LayoutDashboard,
   LogOut,
   Menu,
+  Wrench,
   X,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -14,6 +16,8 @@ import '../Portal.css'
 const tenantLinks = [
   { to: '/tenant', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/tenant/payments', label: 'Payments', icon: CreditCard },
+  { to: '/tenant/lease', label: 'Lease Agreement', icon: FileText },
+  { to: '/tenant/maintenance', label: 'Maintenance', icon: Wrench },
 ]
 
 export function TenantLayout() {

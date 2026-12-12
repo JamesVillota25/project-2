@@ -1313,6 +1313,19 @@
   text-align: center;
 }
 
+.registration-signin-link {
+  width: min(420px, 100%);
+  margin: 16px auto 0;
+  color: #7d8981;
+  font-size: 11px;
+  text-align: center;
+}
+
+.registration-signin-link a {
+  color: #315a44;
+  font-weight: 700;
+}
+
 .registration-success {
   display: flex;
   width: min(470px, calc(100% - 40px));

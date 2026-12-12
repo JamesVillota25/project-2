@@ -1,146 +1,185 @@
-import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/auth-context';
+import {
+  AlertCircle,
+  CheckCircle2,
+  CreditCard,
+  DoorOpen,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Users,
+  Wrench,
+  X,
+} from 'lucide-react'
+import { useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useAuth } from '../../context/auth-context'
+import Rooms from './Rooms'
+import Tenants from './Tenants'
+import '../Portal.css'
+
+const ownerLinks = [
+  { to: '/owner', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/owner/rooms', label: 'Rooms Management', icon: DoorOpen },
+  { to: '/owner/tenants', label: 'Tenants', icon: Users },
+]
 
 export function OwnerLayout() {
-  const { user, logout } = useAuth();
-  const location = useLocation();
-
-  // Simple check kung active ang link
-  const isActive = (path: string) => location.pathname === path;
+  const { user, logout } = useAuth()
+  const location = useLocation()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f3f4f6', fontFamily: 'system-ui, sans-serif' }}>
-
-      {/* SIDEBAR (Clean, Flat Design - No Shadows/Gradients) */}
-      <aside style={{ width: '250px', backgroundColor: '#ffffff', borderRight: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ padding: '1.5rem', borderBottom: '1px solid #e5e7eb' }}>
-          <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 'bold', color: '#111827' }}>ABHMS Owner</h2>
-          <p style={{ margin: '0.25rem 0 0', fontSize: '0.875rem', color: '#6b7280' }}>{user?.email}</p>
+    <div className="portal-shell">
+      <aside className={`portal-sidebar${menuOpen ? ' portal-sidebar-open' : ''}`}>
+        <div className="portal-brand-row">
+          <Link className="portal-brand" to="/" onClick={() => setMenuOpen(false)}>
+            <span className="portal-brand-mark"><Home size={20} /></span>
+            <span>habi<span>homes</span></span>
+          </Link>
+          <button
+            aria-label="Close owner navigation"
+            className="portal-menu-close"
+            type="button"
+            onClick={() => setMenuOpen(false)}
+          >
+            <X size={20} />
+          </button>
         </div>
 
-        <nav style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <Link
-            to="/owner"
-            style={{
-              padding: '0.75rem 1rem',
-              textDecoration: 'none',
-              borderRadius: '6px',
-              backgroundColor: isActive('/owner') ? '#f3f4f6' : 'transparent',
-              color: isActive('/owner') ? '#111827' : '#4b5563',
-              fontWeight: isActive('/owner') ? '600' : '400'
-            }}
-          >
-            Dashboard
-          </Link>
-          <Link
-            to="/owner/rooms"
-            style={{
-              padding: '0.75rem 1rem',
-              textDecoration: 'none',
-              borderRadius: '6px',
-              backgroundColor: isActive('/owner/rooms') ? '#f3f4f6' : 'transparent',
-              color: isActive('/owner/rooms') ? '#111827' : '#4b5563',
-              fontWeight: isActive('/owner/rooms') ? '600' : '400'
-            }}
-          >
-            Rooms Management
-          </Link>
-          <Link
-            to="/owner/tenants"
-            style={{
-              padding: '0.75rem 1rem',
-              textDecoration: 'none',
-              borderRadius: '6px',
-              backgroundColor: isActive('/owner/tenants') ? '#f3f4f6' : 'transparent',
-              color: isActive('/owner/tenants') ? '#111827' : '#4b5563',
-              fontWeight: isActive('/owner/tenants') ? '600' : '400'
-            }}
-          >
-            Tenants
-          </Link>
+        <div className="portal-role-label">Owner portal</div>
+
+        <nav aria-label="Owner navigation" className="portal-nav">
+          {ownerLinks.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              className={({ isActive }) =>
+                `portal-nav-link${isActive ? ' portal-nav-link-active' : ''}`
+              }
+              end={end}
+              to={to}
+              onClick={() => setMenuOpen(false)}
+            >
+              <Icon size={18} />
+              {label}
+            </NavLink>
+          ))}
         </nav>
 
-        <div style={{ marginTop: 'auto', padding: '1rem', borderTop: '1px solid #e5e7eb' }}>
-          <button
-            onClick={logout}
-            style={{
-              width: '100%',
-              padding: '0.5rem',
-              backgroundColor: '#ef4444',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              fontWeight: '500'
-            }}
-          >
-            Logout
+        <div className="portal-sidebar-footer">
+          <div className="portal-user">
+            <span className="portal-avatar">{user?.name.charAt(0).toUpperCase() ?? 'O'}</span>
+            <span>
+              <strong>{user?.name ?? 'Owner'}</strong>
+              <small>Owner account</small>
+            </span>
+          </div>
+          <button className="portal-logout" type="button" onClick={logout}>
+            <LogOut size={17} /> Sign out
           </button>
         </div>
       </aside>
 
-      {/* MAIN CONTENT AREA */}
-      <main style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
-        {/* Dito ilalagay ang Dashboard, Rooms, etc. */}
-        {location.pathname === '/owner' && <OwnerDashboard />}
-        {location.pathname === '/owner/rooms' && <div style={{color: '#6b7280'}}>Rooms Management Page (Coming Next)</div>}
-        {location.pathname === '/owner/tenants' && <div style={{color: '#6b7280'}}>Tenants Page (Coming Next)</div>}
-      </main>
+      {menuOpen && (
+        <button
+          aria-label="Close owner navigation"
+          className="portal-overlay"
+          type="button"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
+      <div className="portal-main">
+        <header className="portal-topbar">
+          <button
+            aria-label="Open owner navigation"
+            className="portal-menu-toggle"
+            type="button"
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu size={20} />
+          </button>
+          <span>Owner Portal</span>
+          <Link className="portal-view-site" to="/">View website</Link>
+        </header>
+
+        <main className="portal-content">
+          {location.pathname === '/owner' && <OwnerDashboard />}
+          {location.pathname === '/owner/rooms' && <Rooms />}
+          {location.pathname === '/owner/tenants' && <Tenants />}
+        </main>
+      </div>
     </div>
-  );
+  )
 }
 
-// --- DASHBOARD COMPONENT (Inline for now) ---
 function OwnerDashboard() {
+  const stats = [
+    { label: 'Total Rooms', value: '15', sub: '2 Available', icon: DoorOpen },
+    { label: 'Active Tenants', value: '12', sub: '95% Occupancy', icon: Users },
+    { label: 'Pending Payments', value: '3', sub: '₱13,500 Total', icon: CreditCard },
+    { label: 'Maintenance', value: '1', sub: 'Urgent', icon: Wrench },
+  ]
+
   return (
-    <div>
-      <h1 style={{ fontSize: '1.5rem', fontWeight: '600', color: '#111827', marginBottom: '1.5rem' }}>Dashboard Overview</h1>
+    <div className="portal-page">
+      <div className="portal-page-heading">
+        <div>
+          <span className="portal-eyebrow">Owner overview</span>
+          <h1>Dashboard Overview</h1>
+          <p>Monitor rooms, tenants, and collections across your property.</p>
+        </div>
+        <Link className="portal-primary-button" to="/owner/rooms">
+          <DoorOpen size={16} /> Manage rooms
+        </Link>
+      </div>
 
-      {/* Stats Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-        {[
-          { label: 'Total Rooms', value: '15', sub: '2 Available', color: '#111827' },
-          { label: 'Active Tenants', value: '12', sub: '95% Occupancy', color: '#111827' },
-          { label: 'Pending Payments', value: '3', sub: '₱13,500 Total', color: '#d97706' },
-          { label: 'Maintenance', value: '1', sub: 'Urgent', color: '#dc2626' },
-        ].map((stat, idx) => (
-          <div key={idx} style={{ background: '#fff', padding: '1.5rem', borderRadius: '8px', border: '1px solid #e5e7eb' }}>
-            <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem' }}>{stat.label}</div>
-            <div style={{ fontSize: '1.875rem', fontWeight: '700', color: stat.color }}>{stat.value}</div>
-            <div style={{ fontSize: '0.75rem', color: '#059669', marginTop: '0.25rem' }}>{stat.sub}</div>
-          </div>
+      <section className="portal-stat-grid portal-stat-grid-4">
+        {stats.map(({ label, value, sub, icon: Icon }) => (
+          <article className="portal-stat-card" key={label}>
+            <span className="portal-stat-label">{label}</span>
+            <span className="portal-stat-icon"><Icon size={19} /></span>
+            <strong>{value}</strong>
+            <small>{sub}</small>
+          </article>
         ))}
-      </div>
+      </section>
 
-      {/* Recent Activity Table */}
-      <div style={{ background: '#fff', borderRadius: '8px', border: '1px solid #e5e7eb', overflow: 'hidden' }}>
-        <div style={{ padding: '1rem 1.5rem', borderBottom: '1px solid #e5e7eb', fontWeight: '600', color: '#111827' }}>Recent Payments</div>
-        <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-              <th style={{ padding: '0.75rem 1.5rem', fontSize: '0.75rem', color: '#6b7280', fontWeight: '600', textTransform: 'uppercase' }}>Tenant</th>
-              <th style={{ padding: '0.75rem 1.5rem', fontSize: '0.75rem', color: '#6b7280', fontWeight: '600', textTransform: 'uppercase' }}>Amount</th>
-              <th style={{ padding: '0.75rem 1.5rem', fontSize: '0.75rem', color: '#6b7280', fontWeight: '600', textTransform: 'uppercase' }}>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr style={{ borderBottom: '1px solid #e5e7eb' }}>
-              <td style={{ padding: '1rem 1.5rem', fontSize: '0.875rem', color: '#111827' }}>Maria Santos</td>
-              <td style={{ padding: '1rem 1.5rem', fontSize: '0.875rem', color: '#111827' }}>₱4,500</td>
-              <td style={{ padding: '1rem 1.5rem' }}>
-                <span style={{ background: '#d1fae5', color: '#065f46', padding: '0.25rem 0.5rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '600' }}>Paid</span>
-              </td>
-            </tr>
-            <tr>
-              <td style={{ padding: '1rem 1.5rem', fontSize: '0.875rem', color: '#111827' }}>Juan Dela Cruz</td>
-              <td style={{ padding: '1rem 1.5rem', fontSize: '0.875rem', color: '#111827' }}>₱4,500</td>
-              <td style={{ padding: '1rem 1.5rem' }}>
-                <span style={{ background: '#fee2e2', color: '#991b1b', padding: '0.25rem 0.5rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '600' }}>Overdue</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <section aria-labelledby="owner-recent-payments" className="portal-panel">
+        <div className="portal-panel-heading">
+          <div>
+            <h2 id="owner-recent-payments">Recent Payments</h2>
+            <p>Latest rent collection activity.</p>
+          </div>
+        </div>
+        <div className="portal-table-wrap">
+          <table className="portal-table">
+            <thead>
+              <tr><th>Tenant</th><th>Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Maria Santos</strong></td>
+                <td>₱4,500</td>
+                <td>
+                  <span className="portal-status portal-status-paid">
+                    <CheckCircle2 size={14} /> Paid
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Juan Dela Cruz</strong></td>
+                <td>₱4,500</td>
+                <td>
+                  <span className="portal-status portal-status-overdue">
+                    <AlertCircle size={14} /> Overdue
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
-  );
+  )
 }
