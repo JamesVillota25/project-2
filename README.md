@@ -2,6 +2,10 @@
 
 A client-facing room discovery prototype built with React, TypeScript, Vite, and Tailwind CSS 3.
 
+## Live site
+
+[Open Habi Homes](https://jamesvillota25.github.io/project-2/)
+
 ## Features
 
 - Landing page with featured room listings
