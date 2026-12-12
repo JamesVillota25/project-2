@@ -8,9 +8,10 @@ import {
   Wrench,
   X,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
+import { clearTenantLink, linkTenant, resolveTenant, useStore } from '../../data/store'
 import '../Portal.css'
 
 const tenantLinks = [
@@ -22,7 +23,19 @@ const tenantLinks = [
 
 export function TenantLayout() {
   const { user, logout } = useAuth()
+  const { tenants } = useStore()
   const [menuOpen, setMenuOpen] = useState(false)
+  const tenant = resolveTenant(user, tenants)
+  const displayName = tenant?.name ?? user?.name ?? 'Tenant'
+
+  useEffect(() => {
+    if (tenant) linkTenant(tenant.id)
+  }, [tenant?.id])
+
+  function signOut() {
+    clearTenantLink()
+    logout()
+  }
 
   return (
     <div className="portal-shell">
@@ -62,13 +75,13 @@ export function TenantLayout() {
 
         <div className="portal-sidebar-footer">
           <div className="portal-user">
-            <span className="portal-avatar">{user?.name.charAt(0).toUpperCase() ?? 'T'}</span>
+            <span className="portal-avatar">{displayName.charAt(0).toUpperCase()}</span>
             <span>
-              <strong>{user?.name ?? 'Tenant'}</strong>
+              <strong>{displayName}</strong>
               <small>Tenant account</small>
             </span>
           </div>
-          <button className="portal-logout" type="button" onClick={logout}>
+          <button className="portal-logout" type="button" onClick={signOut}>
             <LogOut size={17} /> Sign out
           </button>
         </div>
